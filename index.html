@@ -1302,7 +1302,7 @@ main{position:relative;min-height:100vh}   /* どのページも画面より長�
     <div class="fm__f">
       <button class="fm__go" id="send" type="submit">送信する</button>
       <p class="fm__e" id="send-say" role="alert" hidden></p>
-      <p class="fm__n">送信には、外部サービスのFormSubmitを使います。</p>
+      <p class="fm__n">送信には、外部サービスのWeb3Formsを使います。</p>
     </div>
   </form>
   <!-- 送ったあとの表示。sent-trial は、試作の画面（アーティファクトや、ファイルを直接開いたとき）だけに出る -->
@@ -1384,7 +1384,7 @@ const SITE = {
   step: 8,   // 実績ページで一度に出す数
 
   contact: {
-    to: 'b944436aef9283b16053b41b01fa187f'   // 自動収集や、中身を見た人に読まれるのを避けるため、そのままでは読めない形にしてある。手順3の文字列に替えるときは、to: '届いた文字列' と書く
+    to: '1eeebbc8-d08c-4226-9220-60aba3d42f35'   // 自動収集や、中身を見た人に読まれるのを避けるため、そのままでは読めない形にしてある。手順3の文字列に替えるときは、to: '届いた文字列' と書く
   },
 
   works: [
@@ -1854,14 +1854,13 @@ const PHOTO = {
     busy = true; send.setAttribute('aria-disabled', 'true'); send.textContent = '送信しています';
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
     try {
-      const r = await fetch('https://formsubmit.co/ajax/' + SITE.contact.to, {
+      const r = await fetch('https://api.web3forms.com/submit', {
         method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         /* _ で始まる名前は FormSubmit への指定で、メールの本文には出ない。email は返信先になる */
-        body: JSON.stringify({ _subject: `ホームページからの相談（${kind()}）`, _template: 'table', _captcha: 'false', _replyto: mail.value, _url: location.href.split('#')[0], _honey: $('#q-honey').value, 'お名前': who.value.trim() || '（なし）', email: mail.value, '相談の種類': kind(), '相談内容': talk.value.trim() })
+        body: JSON.stringify({ access_key: SITE.contact.to, subject: `ホームページからの相談（${kind()}）`, from_name: who.value.trim() || '（お名前なし）', email: mail.value, '相談の種類': kind(), '相談内容': talk.value.trim(), botcheck: $('#q-honey').checked || false })
       });
       const d = await r.json().catch(() => ({}));
-      if (/activat/i.test(d.message || '')) return said('まだ送信の準備ができていません。サイトの管理者は、FormSubmitから届いた確認メールのボタンを押してください。');
-      if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
+      if (!r.ok || d.success !== true) throw new Error(d.message || r.status);
       form.reset(); finish();
     } catch { await new Promise(r => setTimeout(r, 60)); if (blocked) finish(true); else said('送信できませんでした。時間をおいて、もう一度お試しください。'); }
     finally { clearTimeout(timer); busy = false; send.removeAttribute('aria-disabled'); send.textContent = '送信する'; }
