@@ -1857,7 +1857,7 @@ const PHOTO = {
       const r = await fetch('https://formsubmit.co/ajax/' + SITE.contact.to, {
         method: 'POST', signal: stop.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         /* _ で始まる名前は FormSubmit への指定で、メールの本文には出ない。email は返信先になる */
-        body: JSON.stringify({ _subject: `ホームページからの相談（${kind()}）`, _template: 'table', _replyto: mail.value, _url: location.href.split('#')[0], _honey: $('#q-honey').value, 'お名前': who.value.trim() || '（なし）', email: mail.value, '相談の種類': kind(), '相談内容': talk.value.trim() })
+        body: JSON.stringify({ _subject: `ホームページからの相談（${kind()}）`, _template: 'table', _captcha: 'false', _replyto: mail.value, _url: location.href.split('#')[0], _honey: $('#q-honey').value, 'お名前': who.value.trim() || '（なし）', email: mail.value, '相談の種類': kind(), '相談内容': talk.value.trim() })
       });
       const d = await r.json().catch(() => ({}));
       if (/activat/i.test(d.message || '')) return said('まだ送信の準備ができていません。サイトの管理者は、FormSubmitから届いた確認メールのボタンを押してください。');
